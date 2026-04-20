@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Hacker Screen - Foolypay</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎭 Foolypay</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="glass-card">
+            <h2>💻 Fake Hacker Screen Generator</h2>
+            <p style="margin-bottom: 2rem;">Create a scary hacker screen prank!</p>
+            
+            <div class="form-group">
+                <label for="hackerMessage">Custom Prank Message (optional)</label>
+                <textarea id="hackerMessage" rows="3" placeholder="Enter custom prank message (leave empty for default)"></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="generateHacker()">Generate Hacker Link</button>
+            
+            <div id="hackerResult" style="display: none; margin-top: 2rem;">
+                <h3>Your Hacker Prank Link:</h3>
+                <input type="text" id="hackerLinkOutput" readonly style="margin-top: 1rem;">
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-success" onclick="copyHackerLink()">Copy Link</button>
+                    <a href="#" id="whatsappShareBtn" class="btn btn-secondary" style="margin-left: 1rem;">Share on WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let currentPrankId = null;
+
+        function generateHacker() {
+            const customMessage = document.getElementById('hackerMessage').value;
+            const defaultMessage = "😂 Got you! This is a prank! Your device is completely safe.";
+            const prankMessage = customMessage || defaultMessage;
+            
+            currentPrankId = generateId();
+            const data = {
+                id: currentPrankId,
+                msg: prankMessage,
+                type: 'fake-hacker'
+            };
+            
+            const encoded = encodeData(data);
+            const prankLink = `p.html?data=${encoded}`;
+            
+            document.getElementById('hackerLinkOutput').value = prankLink;
+            document.getElementById('hackerResult').style.display = 'block';
+            document.getElementById('whatsappShareBtn').href = `https://wa.me/?text=Check%20this%20scary%20link:%20${encodeURIComponent(prankLink)}`;
+            
+            setPrankStatus(currentPrankId, 'active');
+            showToast('Hacker prank link generated!');
+        }
+
+        function copyHackerLink() {
+            const link = document.getElementById('hackerLinkOutput').value;
+            copyToClipboard(link);
+        }
+    </script>
+</body>
+</html>

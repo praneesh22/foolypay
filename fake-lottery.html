@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Lottery - Foolypay</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎭 Foolypay</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="glass-card">
+            <h2>🎉 Fake Lottery Generator</h2>
+            <p style="margin-bottom: 2rem;">Create a fake lottery win prank!</p>
+            
+            <div class="form-group">
+                <label for="lotteryMessage">Custom Prank Message (optional)</label>
+                <textarea id="lotteryMessage" rows="3" placeholder="Enter custom prank message (leave empty for default)"></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="generateLottery()">Generate Lottery Link</button>
+            
+            <div id="lotteryResult" style="display: none; margin-top: 2rem;">
+                <h3>Your Lottery Prank Link:</h3>
+                <input type="text" id="lotteryLinkOutput" readonly style="margin-top: 1rem;">
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-success" onclick="copyLotteryLink()">Copy Link</button>
+                    <a href="#" id="whatsappShareBtn" class="btn btn-secondary" style="margin-left: 1rem;">Share on WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let currentPrankId = null;
+
+        function generateLottery() {
+            const customMessage = document.getElementById('lotteryMessage').value;
+            const defaultMessage = "😂 Got you! This is a prank!";
+            const prankMessage = customMessage || defaultMessage;
+            
+            currentPrankId = generateId();
+            const data = {
+                id: currentPrankId,
+                msg: prankMessage,
+                type: 'fake-lottery'
+            };
+            
+            const encoded = encodeData(data);
+            const prankLink = `p.html?data=${encoded}`;
+            
+            document.getElementById('lotteryLinkOutput').value = prankLink;
+            document.getElementById('lotteryResult').style.display = 'block';
+            document.getElementById('whatsappShareBtn').href = `https://wa.me/?text=I%20just%20won%20₹50,000!%20Check%20this%20out:%20${encodeURIComponent(prankLink)}`;
+            
+            setPrankStatus(currentPrankId, 'active');
+            showToast('Lottery prank link generated!');
+        }
+
+        function copyLotteryLink() {
+            const link = document.getElementById('lotteryLinkOutput').value;
+            copyToClipboard(link);
+        }
+    </script>
+</body>
+</html>

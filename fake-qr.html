@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake QR Code Generator - Foolypay</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎭 Foolypay</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="glass-card">
+            <h2>📱 Fake QR Code Generator</h2>
+            <p style="margin-bottom: 2rem;">Create a fake QR code that shows a prank message when scanned!</p>
+            
+            <div class="form-group">
+                <label for="qrMessage">Prank Message</label>
+                <textarea id="qrMessage" rows="3" placeholder="Enter the prank message to show after scanning"></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="generateQR()">Generate QR Link</button>
+            
+            <div id="qrResult" style="display: none; margin-top: 2rem;">
+                <h3>Your QR Code Link:</h3>
+                <input type="text" id="qrLinkOutput" readonly style="margin-top: 1rem;">
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-success" onclick="copyQRLink()">Copy Link</button>
+                    <a href="#" id="whatsappShareBtn" class="btn btn-secondary" style="margin-left: 1rem;">Share on WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let currentPrankId = null;
+
+        function generateQR() {
+            const prankMessage = document.getElementById('qrMessage').value;
+            
+            if (!prankMessage) {
+                showToast('Please enter a prank message', 'error');
+                return;
+            }
+            
+            currentPrankId = generateId();
+            const data = {
+                id: currentPrankId,
+                msg: prankMessage,
+                type: 'fake-qr'
+            };
+            
+            const encoded = encodeData(data);
+            const qrLink = `qr-display.html?data=${encoded}`;
+            
+            document.getElementById('qrLinkOutput').value = qrLink;
+            document.getElementById('qrResult').style.display = 'block';
+            document.getElementById('whatsappShareBtn').href = `https://wa.me/?text=Scan%20this%20QR%20code:%20${encodeURIComponent(window.location.href.split('/').slice(0, -1).join('/') + '/' + qrLink)}`;
+            
+            setPrankStatus(currentPrankId, 'active');
+            showToast('QR link generated!');
+        }
+
+        function copyQRLink() {
+            const link = document.getElementById('qrLinkOutput').value;
+            const fullLink = window.location.href.split('/').slice(0, -1).join('/') + '/' + link;
+            copyToClipboard(fullLink);
+        }
+    </script>
+</body>
+</html>

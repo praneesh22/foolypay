@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin Wheel - CashRewards</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">💰 CashRewards</div>
+            <div class="nav-links">
+                <a href="fake-app.html">Back to Wallet</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="glass-card" style="text-align: center;">
+            <h2>🎡 Spin the Wheel!</h2>
+            <p>Win up to ₹30 per spin</p>
+            <p>Spins used: <span id="spinsUsed">0</span>/2</p>
+            
+            <div class="wheel-container">
+                <div class="wheel-pointer">▼</div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-center"></div>
+                    <div class="wheel-segment" style="transform: rotate(0deg);">
+                        <span class="wheel-text">₹30</span>
+                    </div>
+                    <div class="wheel-segment" style="transform: rotate(72deg);">
+                        <span class="wheel-text">₹10</span>
+                    </div>
+                    <div class="wheel-segment" style="transform: rotate(144deg);">
+                        <span class="wheel-text">₹5</span>
+                    </div>
+                    <div class="wheel-segment" style="transform: rotate(216deg);">
+                        <span class="wheel-text">₹30</span>
+                    </div>
+                    <div class="wheel-segment" style="transform: rotate(288deg);">
+                        <span class="wheel-text">₹10</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" id="spinBtn" onclick="spinWheelAction()">SPIN!</button>
+            <div id="spinResult" style="display: none; margin-top: 2rem;">
+                <h3>🎉 You won ₹<span id="rewardAmount">0</span>!</h3>
+                <p>Added to your wallet!</p>
+                <a href="fake-app.html" class="btn btn-success" style="margin-top: 1rem;">Back to Wallet</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userData = getUserData();
+            if (!userData) {
+                window.location.href = 'fake-app.html';
+                return;
+            }
+            
+            document.getElementById('spinsUsed').textContent = userData.spinsUsed;
+            
+            if (userData.spinsUsed >= 2) {
+                document.getElementById('spinBtn').disabled = true;
+                document.getElementById('spinBtn').textContent = 'Maximum spins reached!';
+            }
+        });
+
+        function spinWheelAction() {
+            const userData = getUserData();
+            if (!userData) {
+                showToast('Please login first', 'error');
+                window.location.href = 'fake-app.html';
+                return;
+            }
+            
+            if (userData.spinsUsed >= 2) {
+                showToast('Maximum spins reached!', 'error');
+                return;
+            }
+            
+            const rewards = [30, 10, 5];
+            const randomIndex = Math.floor(Math.random() * rewards.length);
+            const reward = rewards[randomIndex];
+            
+            // Calculate rotation (5 full rotations + segment)
+            const segmentAngle = 360 / rewards.length;
+            const targetAngle = 360 * 5 + (randomIndex * segmentAngle) + (segmentAngle / 2);
+            
+            const wheel = document.getElementById('wheel');
+            wheel.style.transform = `rotate(${targetAngle}deg)`;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('spinBtn').textContent = 'Spinning...';
+            
+            setTimeout(() => {
+                updateUserData({ spinsUsed: userData.spinsUsed + 1, balance: userData.balance + reward });
+                
+                document.getElementById('rewardAmount').textContent = reward;
+                document.getElementById('spinResult').style.display = 'block';
+                document.getElementById('spinBtn').style.display = 'none';
+                
+                showToast(`You won ₹${reward}!`);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

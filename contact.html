@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - Foolypay</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎭 Foolypay</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="contact.html" class="active">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+            <h2>Contact Us</h2>
+            <p style="margin-bottom: 2rem;">Have questions? We'd love to hear from you!</p>
+            
+            <div class="form-group">
+                <label for="contactName">Name</label>
+                <input type="text" id="contactName" placeholder="Enter your name">
+            </div>
+            
+            <div class="form-group">
+                <label for="contactEmail">Email</label>
+                <input type="email" id="contactEmail" placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" rows="5" placeholder="Enter your message"></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="submitContact()">Send Message</button>
+            
+            <div id="contactSuccess" style="display: none; margin-top: 2rem; text-align: center;">
+                <h3>✅ Message Sent!</h3>
+                <p>Thank you for contacting us. We'll get back to you soon!</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        function submitContact() {
+            const name = document.getElementById('contactName').value;
+            const email = document.getElementById('contactEmail').value;
+            const message = document.getElementById('contactMessage').value;
+            
+            if (!name || !email || !message) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+            
+            // Store in localStorage
+            const contacts = getLocalStorage('contacts') || [];
+            contacts.push({
+                id: generateId(),
+                name,
+                email,
+                message,
+                date: new Date().toISOString()
+            });
+            setLocalStorage('contacts', contacts);
+            
+            // Show success message
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactEmail').value = '';
+            document.getElementById('contactMessage').value = '';
+            
+            document.querySelector('.glass-card > p').style.display = 'none';
+            document.querySelectorAll('.form-group').forEach(el => el.style.display = 'none');
+            document.querySelector('.btn').style.display = 'none';
+            document.getElementById('contactSuccess').style.display = 'block';
+            
+            showToast('Message sent successfully!');
+        }
+    </script>
+</body>
+</html>

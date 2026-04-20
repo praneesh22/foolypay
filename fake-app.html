@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashRewards - Earn Money Daily</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">💰 CashRewards</div>
+            <div class="nav-links">
+                <a href="#" id="logoutBtn" style="display: none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Auth Section -->
+        <div id="authSection" class="auth-container glass-card">
+            <h2 id="authTitle">Sign Up</h2>
+            
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Enter your name">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            
+            <button class="btn btn-primary" id="authBtn" onclick="handleAuth()">Sign Up</button>
+            
+            <p style="margin-top: 1rem;">
+                <span id="authToggle">Already have an account? <a href="#" onclick="toggleAuth()">Login</a></span>
+            </p>
+        </div>
+
+        <!-- Wallet Dashboard -->
+        <div id="walletSection" style="display: none;">
+            <div class="balance-card glass-card">
+                <h3>Your Balance</h3>
+                <div class="balance-amount">₹<span id="balance">500</span></div>
+                <p>Start earning more!</p>
+            </div>
+
+            <div class="wallet-dashboard">
+                <div class="glass-card">
+                    <h3>🎡 Spin Wheel</h3>
+                    <p>Win up to ₹30 per spin</p>
+                    <p>Spins used: <span id="spinsUsed">0</span>/2</p>
+                    <a href="spin-wheel.html" class="btn btn-primary">Spin Now</a>
+                </div>
+
+                <div class="glass-card">
+                    <h3>🎟 Scratch Card</h3>
+                    <p>Win up to ₹20 per card</p>
+                    <p>Scratches used: <span id="scratchUsed">0</span>/2</p>
+                    <a href="scratch-card.html" class="btn btn-secondary">Scratch Now</a>
+                </div>
+
+                <div class="glass-card">
+                    <h3>💸 Withdraw</h3>
+                    <p>Withdraw your earnings</p>
+                    <a href="withdraw.html" class="btn btn-success">Withdraw</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prank Reveal -->
+        <div id="prankReveal" class="prank-reveal glass-card" style="display: none;">
+            <h2>😂 Got you! This is a prank!</h2>
+            <p id="prankMessageText">You got pranked 😆 Now prank your friends!</p>
+            <div class="viral-buttons">
+                <a href="index.html" class="btn btn-primary">Prank Your Friend</a>
+                <a href="#" id="whatsappShare" class="btn btn-success">Share on WhatsApp</a>
+                <button class="btn btn-secondary" onclick="copyPrankLink()">Copy Link</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let isLogin = false;
+        let currentPrankId = null;
+        let prankMessage = "😂 Got you! This is a prank!";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if accessed via prank link
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataParam = urlParams.get('data');
+            
+            if (dataParam) {
+                const data = decodeData(dataParam);
+                if (data && data.msg) {
+                    prankMessage = data.msg;
+                    currentPrankId = data.id;
+                }
+            }
+            
+            // Check if user is already logged in
+            const user = getCurrentUser();
+            if (user) {
+                showWallet();
+            }
+        });
+
+        function toggleAuth() {
+            isLogin = !isLogin;
+            document.getElementById('authTitle').textContent = isLogin ? 'Login' : 'Sign Up';
+            document.getElementById('authBtn').textContent = isLogin ? 'Login' : 'Sign Up';
+            document.getElementById('authToggle').innerHTML = isLogin 
+                ? "Don't have an account? <a href='#' onclick='toggleAuth()'>Sign Up</a>"
+                : "Already have an account? <a href='#' onclick='toggleAuth()'>Login</a>";
+            document.getElementById('name').style.display = isLogin ? 'none' : 'block';
+        }
+
+        function handleAuth() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+
+            let result;
+            if (isLogin) {
+                result = login(email, password);
+            } else {
+                if (!name) {
+                    showToast('Please enter your name', 'error');
+                    return;
+                }
+                result = signup(name, email, password);
+            }
+
+            if (result.success) {
+                showToast(result.message);
+                showWallet();
+            } else {
+                showToast(result.message, 'error');
+            }
+        }
+
+        function showWallet() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('walletSection').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'block';
+            updateBalance();
+        }
+
+        function updateBalance() {
+            const userData = getUserData();
+            if (userData) {
+                document.getElementById('balance').textContent = userData.balance;
+                document.getElementById('spinsUsed').textContent = userData.spinsUsed;
+                document.getElementById('scratchUsed').textContent = userData.scratchUsed;
+            }
+        }
+
+        function copyPrankLink() {
+            const prankLink = window.location.href;
+            copyToClipboard(prankLink);
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scratch Card - CashRewards</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">💰 CashRewards</div>
+            <div class="nav-links">
+                <a href="fake-app.html">Back to Wallet</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="glass-card" style="text-align: center;">
+            <h2>🎟 Scratch to Win!</h2>
+            <p>Win up to ₹20 per card</p>
+            <p>Scratches used: <span id="scratchUsed">0</span>/2</p>
+            
+            <div class="scratch-card">
+                <div class="scratch-content">₹<span id="scratchReward">?</span></div>
+                <canvas id="scratchCanvas" class="scratch-overlay"></canvas>
+            </div>
+            
+            <div id="scratchResult" style="display: none; margin-top: 2rem;">
+                <h3>🎉 You won ₹<span id="rewardAmount">0</span>!</h3>
+                <p>Added to your wallet!</p>
+                <a href="fake-app.html" class="btn btn-success" style="margin-top: 1rem;">Back to Wallet</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userData = getUserData();
+            if (!userData) {
+                window.location.href = 'fake-app.html';
+                return;
+            }
+            
+            document.getElementById('scratchUsed').textContent = userData.scratchUsed;
+            
+            if (userData.scratchUsed >= 2) {
+                document.getElementById('scratchCanvas').style.display = 'none';
+                document.querySelector('.scratch-content').textContent = 'Maximum scratches reached!';
+                return;
+            }
+            
+            const rewards = [5, 10, 20];
+            const reward = rewards[Math.floor(Math.random() * rewards.length)];
+            document.getElementById('scratchReward').textContent = reward;
+            
+            initScratchCanvas(reward);
+        });
+
+        function initScratchCanvas(reward) {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 300;
+            canvas.height = 150;
+            
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add some texture
+            for (let i = 0; i < 100; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? '#909090' : '#707070';
+                ctx.beginPath();
+                ctx.arc(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    Math.random() * 5 + 2,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            }
+            
+            let isDrawing = false;
+            
+            canvas.addEventListener('mousedown', (e) => {
+                isDrawing = true;
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                isDrawing = false;
+                checkScratchComplete(reward);
+            });
+            
+            canvas.addEventListener('touchstart', (e) => {
+                isDrawing = true;
+                e.preventDefault();
+            });
+            
+            canvas.addEventListener('touchmove', (e) => {
+                if (!isDrawing) return;
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                const x = touch.clientX - rect.left;
+                const y = touch.clientY - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            canvas.addEventListener('touchend', () => {
+                isDrawing = false;
+                checkScratchComplete(reward);
+            });
+        }
+
+        function checkScratchComplete(reward) {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let transparentPixels = 0;
+            
+            for (let i = 3; i < imageData.data.length; i += 4) {
+                if (imageData.data[i] === 0) transparentPixels++;
+            }
+            
+            if (transparentPixels > (canvas.width * canvas.height * 0.5)) {
+                canvas.style.display = 'none';
+                
+                const userData = getUserData();
+                updateUserData({ scratchUsed: userData.scratchUsed + 1, balance: userData.balance + reward });
+                
+                document.getElementById('rewardAmount').textContent = reward;
+                document.getElementById('scratchResult').style.display = 'block';
+                
+                showToast(`You won ₹${reward}!`);
+            }
+        }
+    </script>
+</body>
+</html>

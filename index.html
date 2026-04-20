@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foolypay – Prank Your Friends</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎭 Foolypay</div>
+            <div class="nav-links">
+                <a href="index.html" class="active">Home</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="landing-page">
+        <div class="hero">
+            <h1 class="hero-title">Foolypay – Prank Your Friends</h1>
+            <p class="hero-subtitle">Create hilarious pranks and share with your friends! 😂</p>
+            
+            <div class="feature-grid">
+                <div class="feature-card" onclick="showFakeAppModal()">
+                    <div class="feature-icon">📱</div>
+                    <h3>Fake App</h3>
+                    <p>Create a fake money-making app prank</p>
+                </div>
+                
+                <a href="fake-link.html" class="feature-card">
+                    <div class="feature-icon">🔗</div>
+                    <h3>Fake Link</h3>
+                    <p>Generate a prank link with custom message</p>
+                </a>
+                
+                <a href="fake-qr.html" class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Fake QR Code</h3>
+                    <p>Create a fake QR code prank</p>
+                </a>
+                
+                <a href="fake-lottery.html" class="feature-card">
+                    <div class="feature-icon">🎉</div>
+                    <h3>Fake Lottery</h3>
+                    <p>Win fake lottery prize prank</p>
+                </a>
+                
+                <a href="fake-hacker.html" class="feature-card">
+                    <div class="feature-icon">💻</div>
+                    <h3>Fake Hacker Screen</h3>
+                    <p>Scary hacker screen prank</p>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Fake App Modal -->
+    <div id="fakeAppModal" class="modal" style="display: none;">
+        <div class="modal-content glass-card">
+            <span class="close" onclick="closeFakeAppModal()">&times;</span>
+            <h2>📱 Create Fake App Prank</h2>
+            <p style="margin-bottom: 1rem;">Enter a custom message for your prank:</p>
+            
+            <div class="form-group">
+                <label for="fakeAppMessage">Prank Message</label>
+                <textarea id="fakeAppMessage" rows="3" placeholder="Enter the prank message (leave empty for default)"></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="generateFakeAppLink()">Generate Prank Link</button>
+            
+            <div id="fakeAppResult" style="display: none; margin-top: 2rem;">
+                <h3>Your Prank Link:</h3>
+                <input type="text" id="fakeAppLinkOutput" readonly style="margin-top: 1rem;">
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-success" onclick="copyFakeAppLink()">Copy Link</button>
+                    <a href="#" id="fakeAppWhatsappShare" class="btn btn-secondary" style="margin-left: 1rem;">Share on WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>This website is for entertainment and prank purposes only. No real money transactions occur.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let currentFakeAppId = null;
+
+        function showFakeAppModal() {
+            document.getElementById('fakeAppModal').style.display = 'block';
+        }
+
+        function closeFakeAppModal() {
+            document.getElementById('fakeAppModal').style.display = 'none';
+        }
+
+        function generateFakeAppLink() {
+            const message = document.getElementById('fakeAppMessage').value;
+            const defaultMessage = "😂 Got you! This is a prank!";
+            const prankMessage = message || defaultMessage;
+            
+            currentFakeAppId = generateId();
+            const data = {
+                id: currentFakeAppId,
+                msg: prankMessage,
+                type: 'fake-app'
+            };
+            
+            const encoded = encodeData(data);
+            const prankLink = `fake-app.html?data=${encoded}`;
+            
+            document.getElementById('fakeAppLinkOutput').value = prankLink;
+            document.getElementById('fakeAppResult').style.display = 'block';
+            document.getElementById('fakeAppWhatsappShare').href = `https://wa.me/?text=Try%20this%20money-making%20app:%20${encodeURIComponent(prankLink)}`;
+            
+            setPrankStatus(currentFakeAppId, 'active');
+            showToast('Prank link generated!');
+        }
+
+        function copyFakeAppLink() {
+            const link = document.getElementById('fakeAppLinkOutput').value;
+            copyToClipboard(link);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('fakeAppModal');
+            if (event.target == modal) {
+                closeFakeAppModal();
+            }
+        }
+    </script>
+</body>
+</html>
